@@ -4,6 +4,33 @@ import fs from 'fs';
 import {LIMITS} from '../src/notion';
 
 describe('markdown converter', () => {
+  it.each(['[docs][ref]', '[ref][]', '[ref]'])(
+    'resolves a reference link %s in rich text and blocks',
+    reference => {
+      const label = reference === '[docs][ref]' ? 'docs' : 'ref';
+      const source = `${reference}\n\n[REF]: https://example.com`;
+      const inline = `[${label}](https://example.com)`;
+      expect(markdownToRichText(source)).toStrictEqual(
+        markdownToRichText(inline),
+      );
+      expect(markdownToBlocks(source)).toStrictEqual(markdownToBlocks(inline));
+    },
+  );
+
+  it('uses the first definition for nested links and preserves formatting', () => {
+    const source =
+      '- see [**docs**][a b]\n\n[A  B]: https://example.com\n\n[a b]: https://other.com';
+    expect(markdownToBlocks(source)).toStrictEqual(
+      markdownToBlocks('- see [**docs**](https://example.com)'),
+    );
+  });
+
+  it('handles reference images like inline images', () => {
+    expect(
+      markdownToBlocks('![logo][id]\n\n[id]: https://example.com/a.png'),
+    ).toStrictEqual(markdownToBlocks('![logo](https://example.com/a.png)'));
+  });
+
   describe('markdownToBlocks', () => {
     it('should convert markdown to blocks', () => {
       const text = `
