@@ -64,8 +64,9 @@ export interface Math extends Literal {
   type: 'math';
 }
 
-export interface Definition extends Node {
+export interface Definition extends Node, Resource {
   type: 'definition';
+  identifier: string;
 }
 
 export interface Text extends Literal {
@@ -110,11 +111,13 @@ export interface Image extends Resource {
 
 export interface LinkReference extends Parent {
   type: 'linkReference';
+  identifier: string;
   children: StaticPhrasingContent[];
 }
 
 export interface ImageReference extends Node {
   type: 'imageReference';
+  identifier: string;
 }
 
 export interface Resource {
